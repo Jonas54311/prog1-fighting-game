@@ -9,13 +9,14 @@ system("cls")
 def print_map(m):
     for Y in battle_map:
         for X in Y:
-            print(X["symbol"], end="")
+            print(X, end="")
         print("")
     print(f"{m}\n")
 
 player = {
     "symbol": "P",
     "hp": 10,
+    "energy": 0,
     "attacks": {
         "punch": {"power": 1,
                   "cost": 0},
@@ -25,8 +26,8 @@ player = {
 }
 
 environment = {
-    "empty": {"symbol": " "},
-    "wall": {"symbol": Back.WHITE + " " + Back.BLACK}
+    "empty": " ",
+    "wall": Back.WHITE + " " + Back.BLACK
 }
 
 enemies = [
@@ -60,7 +61,7 @@ enemies = [
 
 weakest_enemy = 1
 enemy_buget = 1
-valid_movements = {}
+valid_directions = {}
 message = ""
 
 while True:
@@ -69,7 +70,7 @@ while True:
     battle_map = [[environment["wall"] for i in range(X_length + 2)]] + [[environment["wall"]] + [environment["empty"] for i in range(X_length)] + [environment["wall"]] for j in range(Y_length)] + [[environment["wall"] for i in range(X_length + 2)]]
     player["position"] = {"Y": randint(1, Y_length),
                         "X": randint(1, X_length)}
-    battle_map[player["position"]["Y"]][player["position"]["X"]] = player
+    battle_map[player["position"]["Y"]][player["position"]["X"]] = player["symbol"]
 
     current_enemies = []
     while enemy_buget / weakest_enemy >= X_length * Y_length / 2:
@@ -82,8 +83,9 @@ while True:
                 position = {"Y": randint(1, Y_length),
                             "X": randint(1, X_length)}
                 if battle_map[position["Y"]][position["X"]] == environment["empty"]:
-                    battle_map[position["Y"]][position["X"]] = enemy
-                    current_enemies.append(position)
+                    battle_map[position["Y"]][position["X"]] = enemy["symbol"]
+                    enemy["position"] = position
+                    current_enemies.append(enemy)
                     break
 
     while True:
@@ -95,36 +97,36 @@ while True:
         action_choice = input("").lower()
         system("cls")
         if action_choice == "move":
-            moving = True
-            while moving:
+            doing_action = True
+            while doing_action:
                 print_map(message)
                 message = ""
-                print("Where would you like to move? (\"Back\" to go back)")
+                print("Where would you like to move?")
                 if battle_map[player["position"]["Y"] - 1][player["position"]["X"]] == environment["empty"]:
                     print("-Up")
-                    valid_movements["up"] = True
+                    valid_directions["up"] = True
                 else:
-                    valid_movements["up"] = False
+                    valid_directions["up"] = False
                 if battle_map[player["position"]["Y"] + 1][player["position"]["X"]] == environment["empty"]:
                     print("-Down")
-                    valid_movements["down"] = True
+                    valid_directions["down"] = True
                 else:
-                    valid_movements["down"] = False
+                    valid_directions["down"] = False
                 if battle_map[player["position"]["Y"]][player["position"]["X"] - 1] == environment["empty"]:
                     print("-Left")
-                    valid_movements["left"] = True
+                    valid_directions["left"] = True
                 else:
-                    valid_movements["left"] = False
+                    valid_directions["left"] = False
                 if battle_map[player["position"]["Y"]][player["position"]["X"] + 1] == environment["empty"]:
                     print("-Right")
-                    valid_movements["right"] = True
+                    valid_directions["right"] = True
                 else:
-                    valid_movements["right"] = False
+                    valid_directions["right"] = False
+                print("\n-Back")
                 action_choice = input("").lower()
                 system("cls")
                 try:
-                    if valid_movements[action_choice]:
-                        player = battle_map[player["position"]["Y"]][player["position"]["X"]]
+                    if valid_directions[action_choice]:
                         battle_map[player["position"]["Y"]][player["position"]["X"]] = environment["empty"]
                         if action_choice == "up":
                             player["position"]["Y"] -= 1
@@ -134,14 +136,57 @@ while True:
                             player["position"]["X"] -= 1
                         else:
                             player["position"]["X"] += 1
-                        battle_map[player["position"]["Y"]][player["position"]["X"]] = player
+                        battle_map[player["position"]["Y"]][player["position"]["X"]] = player["symbol"]
                         break
+                    else:
+                        print("Not a valid direction")
                 except KeyError:
                     if action_choice == "back":
                         moving = False
                     message = "Not a valid direction"
             else:
                 continue
+        elif action_choice == "attck":
+            doing_action = True
+            while doing_action:
+                print_map(message)
+                message = ""
+                print("What attack would you like to do?")
+                for attack in player["attacks"]:
+                    if attack["cost"] <= player["energy"]:
+                        print()
 
-        for enemy in current_enemies:
-            if 
+
+            while doing_action:
+                print_map(message)
+                message = ""
+                print("Where would you like to attack?")
+                if battle_map[player["position"]["Y"] - 1][player["position"]["X"]] not in environment:
+                    print("-Up")
+                    valid_directions["up"] = True
+                else:
+                    valid_directions["up"] = False
+                if battle_map[player["position"]["Y"] + 1][player["position"]["X"]] not in environment:
+                    print("-Down")
+                    valid_directions["down"] = True
+                else:
+                    valid_directions["down"] = False
+                if battle_map[player["position"]["Y"]][player["position"]["X"] - 1] not in environment:
+                    print("-Left")
+                    valid_directions["left"] = True
+                else:
+                    valid_directions["left"] = False
+                if battle_map[player["position"]["Y"]][player["position"]["X"] + 1] not in environment:
+                    print("-Right")
+                    valid_directions["right"] = True
+                else:
+                    valid_directions["right"] = False
+                print("\n-Back")
+                action_choice = input("").lower()
+                system("cls")
+                try:
+                    if valid_directions[action_choice]:
+                        if action_choice == "up":
+                            for enemy in current_enemies:
+                                if enemy["position"]["Y"] == player["position"]["Y"] - 1 and enemy["position"]["X"] == player["position"]["X"]:
+                                    
