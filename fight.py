@@ -18,9 +18,11 @@ player = {
     "hp": 10,
     "energy": 0,
     "attacks": {
-        "punch": {"power": 1,
+        "punch": {"name": "punch",
+                  "power": 1,
                   "cost": 0},
-        "stab": {"power": 3,
+        "stab": {"name": "stab",
+                 "power": 3,
                  "cost": 1}
     }
 }
@@ -142,21 +144,14 @@ while True:
                         print("Not a valid direction")
                 except KeyError:
                     if action_choice == "back":
-                        moving = False
-                    message = "Not a valid direction"
+                        doing_action = False
+                    else:
+                        message = "Not a valid direction"
             else:
                 continue
-        elif action_choice == "attck":
+
+        elif action_choice == "attack":
             doing_action = True
-            while doing_action:
-                print_map(message)
-                message = ""
-                print("What attack would you like to do?")
-                for attack in player["attacks"]:
-                    if attack["cost"] <= player["energy"]:
-                        print()
-
-
             while doing_action:
                 print_map(message)
                 message = ""
@@ -186,7 +181,71 @@ while True:
                 system("cls")
                 try:
                     if valid_directions[action_choice]:
-                        if action_choice == "up":
-                            for enemy in current_enemies:
-                                if enemy["position"]["Y"] == player["position"]["Y"] - 1 and enemy["position"]["X"] == player["position"]["X"]:
-                                    
+                        direction_choice = action_choice
+                        break
+                    else:
+                        message = "Not a valid direction"
+                except KeyError:
+                    if action_choice == "back":
+                        doing_action = False
+                    else:
+                        message = "Not a valid direction"
+            else:
+                continue
+            
+            doing_action = True
+            while doing_action:
+                print_map(message)
+                message = ""
+                print("What attack would you like to do?")
+                for attack in player["attacks"]:
+                    if attack["cost"] <= player["energy"]:
+                        print(attack["name"])
+                print("\n-Back")
+                action_choice = input("").lower()
+                system("cls")
+                try:
+                    if player["attacks"][action_choice]["cost"] <= player["energy"]:
+                        if direction_choice == "up":
+                            for enemy in range(len(current_enemies)):
+                                if player["position"]["Y"] - 1 == current_enemies[enemy]["position"]["Y"] and player["position"]["X"] == current_enemies[enemy]["position"]["X"]:
+                                    current_enemies[enemy]["hp"] -= player["attacks"][action_choice]["power"]
+                                    player["energy"] -= player["attacks"][action_choice]["cost"]
+                                    if current_enemies[enemy]["hp"] <= 0:
+                                        battle_map[current_enemies[enemy]["position"]["Y"]][current_enemies[enemy]["position"]["X"]] = environment["empty"]
+                                        del current_enemies[enemy]
+                                    break
+                        if direction_choice == "down":
+                            for enemy in range(len(current_enemies)):
+                                if player["position"]["Y"] + 1 == current_enemies[enemy]["position"]["Y"] and player["position"]["X"] == current_enemies[enemy]["position"]["X"]:
+                                    current_enemies[enemy]["hp"] -= player["attacks"][action_choice]["power"]
+                                    player["energy"] -= player["attacks"][action_choice]["cost"]
+                                    if current_enemies[enemy]["hp"] <= 0:
+                                        battle_map[current_enemies[enemy]["position"]["Y"]][current_enemies[enemy]["position"]["X"]] = environment["empty"]
+                                        del current_enemies[enemy]
+                                    break
+                        if direction_choice == "left":
+                            for enemy in range(len(current_enemies)):
+                                if player["position"]["Y"] == current_enemies[enemy]["position"]["Y"] and player["position"]["X"] - 1 == current_enemies[enemy]["position"]["X"]:
+                                    current_enemies[enemy]["hp"] -= player["attacks"][action_choice]["power"]
+                                    player["energy"] -= player["attacks"][action_choice]["cost"]
+                                    if current_enemies[enemy]["hp"] <= 0:
+                                        battle_map[current_enemies[enemy]["position"]["Y"]][current_enemies[enemy]["position"]["X"]] = environment["empty"]
+                                        del current_enemies[enemy]
+                                    break
+                        if direction_choice == "right":
+                            for enemy in range(len(current_enemies)):
+                                if player["position"]["Y"] == current_enemies[enemy]["position"]["Y"] and player["position"]["X"] + 1 == current_enemies[enemy]["position"]["X"]:
+                                    current_enemies[enemy]["hp"] -= player["attacks"][action_choice]["power"]
+                                    player["energy"] -= player["attacks"][action_choice]["cost"]
+                                    if current_enemies[enemy]["hp"] <= 0:
+                                        battle_map[current_enemies[enemy]["position"]["Y"]][current_enemies[enemy]["position"]["X"]] = environment["empty"]
+                                        del current_enemies[enemy]
+                                    break
+                    else:
+                        message = "Not enough energy"
+                except KeyError:
+                    if action_choice == "back":
+                        doing_action = False
+                    else:
+                        message = "Not a valid attack"
