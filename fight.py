@@ -1,5 +1,4 @@
-from random import randint
-from random import choice
+from random import randint, choice
 from colorama import init, Back
 from os import system
 
@@ -156,22 +155,22 @@ while True:
                 print_map(message)
                 message = ""
                 print("Where would you like to attack?")
-                if battle_map[player["position"]["Y"] - 1][player["position"]["X"]] not in environment:
+                if battle_map[player["position"]["Y"] - 1][player["position"]["X"]] not in environment.values():
                     print("-Up")
                     valid_directions["up"] = True
                 else:
                     valid_directions["up"] = False
-                if battle_map[player["position"]["Y"] + 1][player["position"]["X"]] not in environment:
+                if battle_map[player["position"]["Y"] + 1][player["position"]["X"]] not in environment.values():
                     print("-Down")
                     valid_directions["down"] = True
                 else:
                     valid_directions["down"] = False
-                if battle_map[player["position"]["Y"]][player["position"]["X"] - 1] not in environment:
+                if battle_map[player["position"]["Y"]][player["position"]["X"] - 1] not in environment.values():
                     print("-Left")
                     valid_directions["left"] = True
                 else:
                     valid_directions["left"] = False
-                if battle_map[player["position"]["Y"]][player["position"]["X"] + 1] not in environment:
+                if battle_map[player["position"]["Y"]][player["position"]["X"] + 1] not in environment.values():
                     print("-Right")
                     valid_directions["right"] = True
                 else:
@@ -199,8 +198,8 @@ while True:
                 message = ""
                 print("What attack would you like to do?")
                 for attack in player["attacks"]:
-                    if attack["cost"] <= player["energy"]:
-                        print(attack["name"])
+                    if player["attacks"][attack]["cost"] <= player["energy"]:
+                        print(player["attacks"][attack]["name"])
                 print("\n-Back")
                 action_choice = input("").lower()
                 system("cls")
@@ -215,7 +214,7 @@ while True:
                                         battle_map[current_enemies[enemy]["position"]["Y"]][current_enemies[enemy]["position"]["X"]] = environment["empty"]
                                         del current_enemies[enemy]
                                     break
-                        if direction_choice == "down":
+                        elif direction_choice == "down":
                             for enemy in range(len(current_enemies)):
                                 if player["position"]["Y"] + 1 == current_enemies[enemy]["position"]["Y"] and player["position"]["X"] == current_enemies[enemy]["position"]["X"]:
                                     current_enemies[enemy]["hp"] -= player["attacks"][action_choice]["power"]
@@ -224,7 +223,7 @@ while True:
                                         battle_map[current_enemies[enemy]["position"]["Y"]][current_enemies[enemy]["position"]["X"]] = environment["empty"]
                                         del current_enemies[enemy]
                                     break
-                        if direction_choice == "left":
+                        elif direction_choice == "left":
                             for enemy in range(len(current_enemies)):
                                 if player["position"]["Y"] == current_enemies[enemy]["position"]["Y"] and player["position"]["X"] - 1 == current_enemies[enemy]["position"]["X"]:
                                     current_enemies[enemy]["hp"] -= player["attacks"][action_choice]["power"]
@@ -233,7 +232,7 @@ while True:
                                         battle_map[current_enemies[enemy]["position"]["Y"]][current_enemies[enemy]["position"]["X"]] = environment["empty"]
                                         del current_enemies[enemy]
                                     break
-                        if direction_choice == "right":
+                        else:
                             for enemy in range(len(current_enemies)):
                                 if player["position"]["Y"] == current_enemies[enemy]["position"]["Y"] and player["position"]["X"] + 1 == current_enemies[enemy]["position"]["X"]:
                                     current_enemies[enemy]["hp"] -= player["attacks"][action_choice]["power"]
@@ -242,6 +241,7 @@ while True:
                                         battle_map[current_enemies[enemy]["position"]["Y"]][current_enemies[enemy]["position"]["X"]] = environment["empty"]
                                         del current_enemies[enemy]
                                     break
+                        break
                     else:
                         message = "Not enough energy"
                 except KeyError:
@@ -249,3 +249,26 @@ while True:
                         doing_action = False
                     else:
                         message = "Not a valid attack"
+            else:
+                continue
+
+        if len(current_enemies) >= 1:
+            for enemy in current_enemies:
+                if enemy["position"]["Y"] == player["position"]["Y"] - 1 and enemy["position"]["X"] == player["position"]["X"] or enemy["position"]["Y"] == player["position"]["Y"] + 1 and enemy["position"]["X"] == player["position"]["X"] or enemy["position"]["Y"] == player["position"]["Y"] and enemy["position"]["X"] == player["position"]["X"] - 1 or enemy["position"]["Y"] == player["position"]["Y"] and enemy["position"]["X"] == player["position"]["X"] + 1:
+                    player["hp"] -= choice(enemy["attacks"])["power"]
+                elif enemy["position"]["Y"] > player["position"]["Y"] and battle_map[enemy["position"]["Y"] - 1][enemy["position"]["X"]] == environment["empty"]:
+                    battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = environment["empty"]
+                    enemy["position"]["Y"] -= 1
+                    battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = enemy["symbol"]
+                elif enemy["position"]["Y"] < player["position"]["Y"] and battle_map[enemy["position"]["Y"] + 1][enemy["position"]["X"]] == environment["empty"]:
+                    battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = environment["empty"]
+                    enemy["position"]["Y"] += 1
+                    battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = enemy["symbol"]
+                elif enemy["position"]["X"] > player["position"]["X"] and battle_map[enemy["position"]["Y"]][enemy["position"]["X"] - 1] == environment["empty"]:
+                    battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = environment["empty"]
+                    enemy["position"]["X"] -= 1
+                    battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = enemy["symbol"]
+                elif enemy["position"]["X"] < player["position"]["Y"] and battle_map[enemy["position"]["Y"]][enemy["position"]["X"] + 1] == environment["empty"]:
+                    battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = environment["empty"]
+                    enemy["position"]["X"] += 1
+                    battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = enemy["symbol"]
