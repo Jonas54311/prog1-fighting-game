@@ -1,16 +1,20 @@
 from random import randint, choice
 from colorama import init, Back
 from os import system
+#deepcopy
 
 init()
 system("cls")
 
 def print_map(m):
+    print(f"Lvl {level}")
     for Y in battle_map:
         for X in Y:
             print(X, end="")
         print("")
-    print(f"{m}\n")
+    print(f"HP: {player['hp']}")
+    print(f"Energy: {player['energy']}\n")
+    print(f"{m}")
 
 player = {
     "symbol": "P",
@@ -61,9 +65,10 @@ enemies = [
 ]
 
 weakest_enemy = 1
-enemy_buget = 1
+enemy_buget = 3
 valid_directions = {}
 message = ""
+level = 1
 
 while True:
     X_length = randint(5, 20)
@@ -77,17 +82,15 @@ while True:
     while enemy_buget / weakest_enemy >= X_length * Y_length / 2:
         weakest_enemy += 1
     while enemy_buget >= weakest_enemy:
-        enemy = choice(enemies)
-        if enemy["cost"] <= enemy_buget and enemy["cost"] >= weakest_enemy:
-            enemy_buget -= enemy["cost"]
-            while True:
-                position = {"Y": randint(1, Y_length),
-                            "X": randint(1, X_length)}
-                if battle_map[position["Y"]][position["X"]] == environment["empty"]:
-                    battle_map[position["Y"]][position["X"]] = enemy["symbol"]
-                    enemy["position"] = position
-                    current_enemies.append(enemy)
-                    break
+        current_enemies.append(choice(enemies).copy())
+        if current_enemies[len(current_enemies) - 1]["cost"] > enemy_buget:
+            current_enemies.pop()
+            continue
+        while True:
+            current_enemies[len(current_enemies) - 1]["position"] = {"Y": randint(1, Y_length), "X": randint(1, X_length)}
+            if battle_map[current_enemies[len(current_enemies) - 1]["position"]["Y"]][current_enemies[len(current_enemies) - 1]["position"]["X"]] == environment["empty"]:
+                battle_map[current_enemies[len(current_enemies) - 1]["position"]["Y"]][current_enemies[len(current_enemies) - 1]["position"]["X"]] = current_enemies[len(current_enemies) - 1]["symbol"]
+                break
 
     while True:
         print_map(message)
@@ -95,6 +98,7 @@ while True:
         print("What would you like to do?")
         print("-Move")
         print("-Attack")
+        print("-Rest")
         action_choice = input("").lower()
         system("cls")
         if action_choice == "move":
@@ -252,23 +256,48 @@ while True:
             else:
                 continue
 
+        elif action_choice == "rest":
+            player["energy"] += 1
+        
+        else:
+            message = "Not a valid action"
+            continue
+
         if len(current_enemies) >= 1:
-            for enemy in current_enemies:
-                if enemy["position"]["Y"] == player["position"]["Y"] - 1 and enemy["position"]["X"] == player["position"]["X"] or enemy["position"]["Y"] == player["position"]["Y"] + 1 and enemy["position"]["X"] == player["position"]["X"] or enemy["position"]["Y"] == player["position"]["Y"] and enemy["position"]["X"] == player["position"]["X"] - 1 or enemy["position"]["Y"] == player["position"]["Y"] and enemy["position"]["X"] == player["position"]["X"] + 1:
-                    player["hp"] -= choice(enemy["attacks"])["power"]
-                elif enemy["position"]["Y"] > player["position"]["Y"] and battle_map[enemy["position"]["Y"] - 1][enemy["position"]["X"]] == environment["empty"]:
-                    battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = environment["empty"]
-                    enemy["position"]["Y"] -= 1
-                    battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = enemy["symbol"]
-                elif enemy["position"]["Y"] < player["position"]["Y"] and battle_map[enemy["position"]["Y"] + 1][enemy["position"]["X"]] == environment["empty"]:
-                    battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = environment["empty"]
-                    enemy["position"]["Y"] += 1
-                    battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = enemy["symbol"]
-                elif enemy["position"]["X"] > player["position"]["X"] and battle_map[enemy["position"]["Y"]][enemy["position"]["X"] - 1] == environment["empty"]:
-                    battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = environment["empty"]
-                    enemy["position"]["X"] -= 1
-                    battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = enemy["symbol"]
-                elif enemy["position"]["X"] < player["position"]["Y"] and battle_map[enemy["position"]["Y"]][enemy["position"]["X"] + 1] == environment["empty"]:
-                    battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = environment["empty"]
-                    enemy["position"]["X"] += 1
-                    battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = enemy["symbol"]
+            for enemy in range(len(current_enemies)):
+                if current_enemies[enemy]["position"]["Y"] == player["position"]["Y"] - 1 and current_enemies[enemy]["position"]["X"] == player["position"]["X"] or current_enemies[enemy]["position"]["Y"] == player["position"]["Y"] + 1 and current_enemies[enemy]["position"]["X"] == player["position"]["X"] or current_enemies[enemy]["position"]["Y"] == player["position"]["Y"] and current_enemies[enemy]["position"]["X"] == player["position"]["X"] - 1 or current_enemies[enemy]["position"]["Y"] == player["position"]["Y"] and current_enemies[enemy]["position"]["X"] == player["position"]["X"] + 1:
+                    player["hp"] -= choice(current_enemies[enemy]["attacks"])["power"]
+                    if player["hp"] <= 0:
+                        battle_map[player["position"]["Y"]][player["position"]["X"]] = environment["empty"]
+                        break
+                elif current_enemies[enemy]["position"]["Y"] > player["position"]["Y"] and battle_map[current_enemies[enemy]["position"]["Y"] - 1][current_enemies[enemy]["position"]["X"]] == environment["empty"]:
+                    battle_map[current_enemies[enemy]["position"]["Y"]][current_enemies[enemy]["position"]["X"]] = environment["empty"]
+                    current_enemies[enemy]["position"]["Y"] -= 1
+                    battle_map[current_enemies[enemy]["position"]["Y"]][current_enemies[enemy]["position"]["X"]] = current_enemies[enemy]["symbol"]
+                elif current_enemies[enemy]["position"]["Y"] < player["position"]["Y"] and battle_map[current_enemies[enemy]["position"]["Y"] + 1][current_enemies[enemy]["position"]["X"]] == environment["empty"]:
+                    battle_map[current_enemies[enemy]["position"]["Y"]][current_enemies[enemy]["position"]["X"]] = environment["empty"]
+                    current_enemies[enemy]["position"]["Y"] += 1
+                    battle_map[current_enemies[enemy]["position"]["Y"]][current_enemies[enemy]["position"]["X"]] = current_enemies[enemy]["symbol"]
+                elif current_enemies[enemy]["position"]["X"] > player["position"]["X"] and battle_map[current_enemies[enemy]["position"]["Y"]][current_enemies[enemy]["position"]["X"] - 1] == environment["empty"]:
+                    battle_map[current_enemies[enemy]["position"]["Y"]][current_enemies[enemy]["position"]["X"]] = environment["empty"]
+                    current_enemies[enemy]["position"]["X"] -= 1
+                    battle_map[current_enemies[enemy]["position"]["Y"]][current_enemies[enemy]["position"]["X"]] = current_enemies[enemy]["symbol"]
+                else:
+                    battle_map[current_enemies[enemy]["position"]["Y"]][current_enemies[enemy]["position"]["X"]] = environment["empty"]
+                    current_enemies[enemy]["position"]["X"] += 1
+                    battle_map[current_enemies[enemy]["position"]["Y"]][current_enemies[enemy]["position"]["X"]] = current_enemies[enemy]["symbol"]
+            else:
+                continue
+            message = "You lost"
+            break
+        else:
+            message = "You won!"
+            break
+    print_map(message)
+    message = ""
+    if player["hp"] <= 0:
+        break
+    input("Press [ENTER] to continue")
+    system("cls")
+    level += 1
+    enemy_buget = round(level * 1.5)
