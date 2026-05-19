@@ -14,12 +14,17 @@ def print_map(m):
         print("")
     print(f"HP: {player['hp']}")
     print(f"Energy: {player['energy']}\n")
-    print(f"{m}")
+    print(m)
 
-
+def pathfinding(Y, X):
+    battle_map[Y][X]["visited"] = True
+    if battle_map[Y][X]["symbol"] == "P":
+        battle_map[Y][X]["visited"] = False
+        return "Done"
+    elif
 
 player = {
-    "map-value": {"symbol": "P"},
+    "map-value": {"symbol": "P", "visited": False},
     "hp": 10,
     "energy": 0,
     "attacks": {
@@ -33,13 +38,13 @@ player = {
 }
 
 environment = {
-    "empty": {"symbol": " "},
-    "wall": {"symbol": Back.WHITE + " " + Back.BLACK}
+    "empty": {"symbol": " ", "visited": False},
+    "wall": {"symbol": Back.WHITE + " " + Back.BLACK, "visited": False}
 }
 
 enemies = [
     {
-        "map-value": {"symbol": "s"},
+        "map-value": {"symbol": "s", "visited": False},
         "name": "Lesser skeleton",
         "cost": 1,
         "hp": 5,
@@ -51,7 +56,7 @@ enemies = [
         ]
     },
     {
-        "map-value": {"symbol": "S"},
+        "map-value": {"symbol": "S", "visited": False},
         "name": "Greater skeleton",
         "cost": 2,
         "hp": 10,
@@ -265,10 +270,9 @@ while True:
 
         if len(current_enemies) >= 1:
             for enemy in enemies:
-                if battle_map[enemy["position"]["Y"] - 1][enemy["position"]["X"]] == player["map-value"] or battle_map[enemy["position"]["Y"] + 1][enemy["position"]["X"]] == player["map-value"] orbattle_map[enemy["position"]["Y"]][enemy["position"]["X"] - 1] == player["map-value"] or battle_map[enemy["position"]["Y"]][enemy["position"]["X"] + 1] == player["map-value"]:
+                if battle_map[enemy["position"]["Y"] - 1][enemy["position"]["X"]] == player["map-value"] or battle_map[enemy["position"]["Y"] + 1][enemy["position"]["X"]] == player["map-value"] or battle_map[enemy["position"]["Y"]][enemy["position"]["X"] - 1] == player["map-value"] or battle_map[enemy["position"]["Y"]][enemy["position"]["X"] + 1] == player["map-value"]:
                     player["hp"] -= choice(enemy["attacks"])["power"]
                     if player["hp"] <= 0:
                         player["hp"] = 0
                         break
-                else:
                     
