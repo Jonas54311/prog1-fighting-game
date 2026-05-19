@@ -16,31 +16,10 @@ def print_map(m):
     print(f"Energy: {player['energy']}\n")
     print(f"{m}")
 
-def pathfinding(Y, X, n=0, dir=None):
-    if battle_map[Y][X] == environment["empty"]:
-        battle_map[Y][X]["distance"] = n
-        if dir == "up":
-            pathfinding(Y - 1, X, n + 1, "up")
-            pathfinding(Y, X + 1, n + 1, "right")
-            pathfinding(Y, X - 1, n + 1, "left")
-        elif dir == "down":
-            pathfinding(Y + 1, X, n + 1, "down")
-            pathfinding(Y, X + 1, n + 1, "right")
-            pathfinding(Y, X - 1, n + 1, "left")
-        elif dir == "left":
-            pathfinding(Y, X - 1, n + 1, "left")
-        elif dir == "right":
-            pathfinding(Y, X + 1, n + 1, "right")
-        else:
-            pathfinding(Y - 1, X, n + 1, "up")
-            pathfinding(Y + 1, X, n + 1, "down")
-            pathfinding(Y, X + 1, n + 1, "right")
-            pathfinding(Y, X - 1, n + 1, "left")
-    else:
-        battle_map[Y][X]["distance"] = None
+
 
 player = {
-    "map-value": {"symbol": "P", "distance": 0},
+    "map-value": {"symbol": "P"},
     "hp": 10,
     "energy": 0,
     "attacks": {
@@ -54,13 +33,13 @@ player = {
 }
 
 environment = {
-    "empty": {"symbol": " ", "distance": None},
-    "wall": {"symbol": Back.WHITE + " " + Back.BLACK, "distance": None}
+    "empty": {"symbol": " "},
+    "wall": {"symbol": Back.WHITE + " " + Back.BLACK}
 }
 
 enemies = [
     {
-        "map-value": {"symbol": "s", "distance": None},
+        "map-value": {"symbol": "s"},
         "name": "Lesser skeleton",
         "cost": 1,
         "hp": 5,
@@ -72,7 +51,7 @@ enemies = [
         ]
     },
     {
-        "map-value": {"symbol": "S", "distance": None},
+        "map-value": {"symbol": "S"},
         "name": "Greater skeleton",
         "cost": 2,
         "hp": 10,
@@ -105,7 +84,7 @@ while True:
         weakest_enemy += 1
     while enemy_buget >= weakest_enemy:
         current_enemies.append(deepcopy(choice(enemies)))
-        if current_enemies[len(current_enemies) - 1]["cost"] > enemy_buget:
+        if current_enemies[len(current_enemies) - 1]["cost"] > enemy_buget or current_enemies[len(current_enemies) - 1]["cost"] < weakest_enemy:
             current_enemies.pop()
             continue
         enemy_buget -= current_enemies[len(current_enemies) - 1]["cost"]
@@ -285,29 +264,11 @@ while True:
             continue
 
         if len(current_enemies) >= 1:
-            for enemy in current_enemies:
-                if battle_map[enemy["position"]["Y"] - 1][enemy["position"]["X"]]["distance"] == 0 or battle_map[enemy["position"]["Y"] + 1][enemy["position"]["X"]]["distance"] == 0 or battle_map[enemy["position"]["Y"]][enemy["position"]["X"] - 1]["distance"] == 0 or battle_map[enemy["position"]["Y"]][enemy["position"]["X"] + 1]["distance"] == 0:
+            for enemy in enemies:
+                if battle_map[enemy["position"]["Y"] - 1][enemy["position"]["X"]] == player["map-value"] or battle_map[enemy["position"]["Y"] + 1][enemy["position"]["X"]] == player["map-value"] orbattle_map[enemy["position"]["Y"]][enemy["position"]["X"] - 1] == player["map-value"] or battle_map[enemy["position"]["Y"]][enemy["position"]["X"] + 1] == player["map-value"]:
                     player["hp"] -= choice(enemy["attacks"])["power"]
                     if player["hp"] <= 0:
                         player["hp"] = 0
                         break
                 else:
-                    pathfinding(player["position"]["Y"], player["position"]["X"])
                     
-
-
-            else:
-                continue
-            message = "You lost"
-            break
-        else:
-            message = "You won!"
-            break
-    print_map(message)
-    message = ""
-    if player["hp"] == 0:
-        break
-    input("Press [ENTER] to continue")
-    system("cls")
-    level += 1
-    enemy_buget = round(1.5 ** level)
