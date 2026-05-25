@@ -1,2 +1,4 @@
-x = None
-print(1 <= None)
+def myfunction(n):
+    print(n)
+
+myfunction()

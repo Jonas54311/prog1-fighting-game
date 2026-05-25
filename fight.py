@@ -10,41 +10,106 @@ def print_map(m):
     print(f"Lvl {level}")
     for Y in battle_map:
         for X in Y:
-            print(X["symbol"], end="")
+            print(X, end="")
         print("")
     print(f"HP: {player['hp']}")
     print(f"Energy: {player['energy']}\n")
     print(m)
 
-def pathfinding(Y, X):
-    battle_map[Y][X]["visited"] = True
-    if battle_map[Y][X]["symbol"] == "P":
-        battle_map[Y][X]["visited"] = False
-        return "Done"
-    elif
+def heal():
+    player["hp"] += 5
+    return True
+
+def dash():
+    system("cls")
+    while True:
+        global message
+        print_map(message)
+        message = ""
+        print("Where would you like to dash?")
+        if battle_map[player["position"]["Y"] - 1][player["position"]["X"]] == environment["empty"]:
+            print("-Up")
+            valid_directions["up"] = True
+        else:
+            valid_directions["up"] = False
+        if battle_map[player["position"]["Y"] + 1][player["position"]["X"]] == environment["empty"]:
+            print("-Down")
+            valid_directions["down"] = True
+        else:
+            valid_directions["down"] = False
+        if battle_map[player["position"]["Y"]][player["position"]["X"] - 1] == environment["empty"]:
+            print("-Left")
+            valid_directions["left"] = True
+        else:
+            valid_directions["left"] = False
+        if battle_map[player["position"]["Y"]][player["position"]["X"] + 1] == environment["empty"]:
+            print("-Right")
+            valid_directions["right"] = True
+        else:
+            valid_directions["right"] = False
+        print("\n-Back")
+        direction_choice = input("").lower()
+        system("cls")
+        distance = 1
+        try:
+            while True:
+                if valid_directions[direction_choice] and direction_choice == "up" and battle_map[player["position"]["Y"] - distance][player["position"]["X"]] != environment["empty"]:
+                    distance -= 1
+                    battle_map[player["position"]["Y"]][player["position"]["X"]] = environment["empty"]
+                    player["position"]["Y"] -= distance
+                    battle_map[player["position"]["Y"]][player["position"]["X"]] = player["symbol"]
+                    return True
+                elif valid_directions[direction_choice] and direction_choice == "down" and battle_map[player["position"]["Y"] + distance][player["position"]["X"]] != environment["empty"]:
+                    distance -= 1
+                    battle_map[player["position"]["Y"]][player["position"]["X"]] = environment["empty"]
+                    player["position"]["Y"] += distance
+                    battle_map[player["position"]["Y"]][player["position"]["X"]] = player["symbol"]
+                    return True
+                elif valid_directions[direction_choice] and direction_choice == "left" and battle_map[player["position"]["Y"]][player["position"]["X"] - distance] != environment["empty"]:
+                    distance -= 1
+                    battle_map[player["position"]["Y"]][player["position"]["X"]] = environment["empty"]
+                    player["position"]["X"] -= distance
+                    battle_map[player["position"]["Y"]][player["position"]["X"]] = player["symbol"]
+                    return True
+                elif valid_directions[direction_choice] and direction_choice == "right" and battle_map[player["position"]["Y"]][player["position"]["X"] + distance] != environment["empty"]:
+                    distance -= 1
+                    battle_map[player["position"]["Y"]][player["position"]["X"]] = environment["empty"]
+                    player["position"]["X"] += distance
+                    battle_map[player["position"]["Y"]][player["position"]["X"]] = player["symbol"]
+                    return True
+                else:
+                    distance += 1
+        except KeyError:
+            if direction_choice == "back":
+                return False
+            message = "Not a valid direction"
 
 player = {
-    "map-value": {"symbol": "P", "visited": False},
+    "symbol": "P",
     "hp": 10,
     "energy": 0,
     "attacks": {
-        "punch": {"name": "punch",
-                  "power": 1,
+        "punch": {"power": 1,
                   "cost": 0},
-        "stab": {"name": "stab",
-                 "power": 3,
+        "stab": {"power": 3,
                  "cost": 1}
+    },
+    "abilitys": {
+        "heal": {"cost": 3,
+                 "function": heal},
+        "dash": {"cost": 2,
+                 "function": dash}
     }
 }
 
 environment = {
-    "empty": {"symbol": " ", "visited": False},
-    "wall": {"symbol": Back.WHITE + " " + Back.BLACK, "visited": False}
+    "empty": " ",
+    "wall": Back.WHITE + " " + Back.BLACK
 }
 
 enemies = [
     {
-        "map-value": {"symbol": "s", "visited": False},
+        "symbol": "s",
         "name": "Lesser skeleton",
         "cost": 1,
         "hp": 5,
@@ -56,7 +121,7 @@ enemies = [
         ]
     },
     {
-        "map-value": {"symbol": "S", "visited": False},
+        "symbol": "S",
         "name": "Greater skeleton",
         "cost": 2,
         "hp": 10,
@@ -83,7 +148,7 @@ while True:
     battle_map = [[environment["wall"] for i in range(X_length + 2)]] + [[environment["wall"]] + [environment["empty"] for i in range(X_length)] + [environment["wall"]] for j in range(Y_length)] + [[environment["wall"] for i in range(X_length + 2)]]
     player["position"] = {"Y": randint(1, Y_length),
                         "X": randint(1, X_length)}
-    battle_map[player["position"]["Y"]][player["position"]["X"]] = player["map-value"]
+    battle_map[player["position"]["Y"]][player["position"]["X"]] = player["symbol"]
     current_enemies = []
     while enemy_buget / weakest_enemy >= X_length * Y_length / 2:
         weakest_enemy += 1
@@ -105,6 +170,7 @@ while True:
         print("What would you like to do?")
         print("-Move")
         print("-Attack")
+        print("-Ability")
         print("-Rest")
         action_choice = input("").lower()
         system("cls")
@@ -148,7 +214,7 @@ while True:
                             player["position"]["X"] -= 1
                         else:
                             player["position"]["X"] += 1
-                        battle_map[player["position"]["Y"]][player["position"]["X"]] = player["map-value"]
+                        battle_map[player["position"]["Y"]][player["position"]["X"]] = player["symbol"]
                         break
                     else:
                         print("Not a valid direction")
@@ -210,7 +276,7 @@ while True:
                 print("What attack would you like to do?")
                 for attack in player["attacks"]:
                     if player["attacks"][attack]["cost"] <= player["energy"]:
-                        print(player["attacks"][attack]["name"])
+                        print(attack)
                 print("\n-Back")
                 action_choice = input("").lower()
                 system("cls")
@@ -262,6 +328,32 @@ while True:
                         message = "Not a valid attack"
             else:
                 continue
+        
+        elif action_choice == "ability":
+            doing_action = True
+            while doing_action:
+                print_map(message)
+                message = ""
+                print("What ability would you like to use?")
+                for ability in player["abilitys"]:
+                    if player["abilitys"][ability]["cost"] <= player["energy"]:
+                        print(ability)
+                print("\n-Back")
+                action_choice = input("").lower()
+                system("cls")
+                try:
+                    if player["abilitys"][action_choice]["cost"] <= player["energy"]:
+                        if player["abilitys"][action_choice]["function"]():
+                            player["energy"] -= player["abilitys"][action_choice]["cost"]
+                            break
+                except KeyError:
+                    if action_choice == "back":
+                        doing_action = False
+                    else: 
+                        message = "Not a valid action"
+            else:
+                continue
+
         elif action_choice == "rest":
             player["energy"] += 1
         else:
@@ -269,10 +361,41 @@ while True:
             continue
 
         if len(current_enemies) >= 1:
-            for enemy in enemies:
-                if battle_map[enemy["position"]["Y"] - 1][enemy["position"]["X"]] == player["map-value"] or battle_map[enemy["position"]["Y"] + 1][enemy["position"]["X"]] == player["map-value"] or battle_map[enemy["position"]["Y"]][enemy["position"]["X"] - 1] == player["map-value"] or battle_map[enemy["position"]["Y"]][enemy["position"]["X"] + 1] == player["map-value"]:
+            for enemy in current_enemies:
+                if battle_map[enemy["position"]["Y"] - 1][enemy["position"]["X"]] == player["symbol"] or battle_map[enemy["position"]["Y"] + 1][enemy["position"]["X"]] == player["symbol"] or battle_map[enemy["position"]["Y"]][enemy["position"]["X"] - 1] == player["symbol"] or battle_map[enemy["position"]["Y"]][enemy["position"]["X"] + 1] == player["symbol"]:
                     player["hp"] -= choice(enemy["attacks"])["power"]
                     if player["hp"] <= 0:
                         player["hp"] = 0
+                        battle_map[player["position"]["Y"]][player["position"]["X"]] = environment["empty"]
                         break
-                    
+                elif enemy["position"]["Y"] < player["position"]["Y"] and battle_map[enemy["position"]["Y"] + 1][enemy["position"]["X"]] == environment["empty"]:
+                    battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = environment["empty"]
+                    enemy["position"]["Y"] += 1
+                    battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = enemy["symbol"]
+                elif enemy["position"]["Y"] > player["position"]["Y"] and battle_map[enemy["position"]["Y"] - 1][enemy["position"]["X"]] == environment["empty"]:
+                    battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = environment["empty"]
+                    enemy["position"]["Y"] -= 1
+                    battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = enemy["symbol"]
+                elif enemy["position"]["X"] < player["position"]["X"] and battle_map[enemy["position"]["Y"]][enemy["position"]["X"] + 1] == environment["empty"]:
+                    battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = environment["empty"]
+                    enemy["position"]["X"] += 1
+                    battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = enemy["symbol"]
+                elif enemy["position"]["X"] > player["position"]["X"] and battle_map[enemy["position"]["Y"]][enemy["position"]["X"] - 1] == environment["empty"]:
+                    battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = environment["empty"]
+                    enemy["position"]["X"] -= 1
+                    battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = enemy["symbol"]
+            else:
+                continue
+            message = "You died"
+            break
+        else:
+            message = "You won!"
+            break
+    print_map(message)
+    message = ""
+    if player["hp"] == 0:
+        break
+    input("Press [ENTER] to continue")
+    level += 1
+    enemy_buget = round(level * 1.5)
+    system("cls")
