@@ -172,6 +172,7 @@ while True:
         print("-Attack")
         print("-Ability")
         print("-Rest")
+        print("-Info")
         action_choice = input("").lower()
         system("cls")
         if action_choice == "move":
@@ -356,6 +357,20 @@ while True:
 
         elif action_choice == "rest":
             player["energy"] += 1
+
+        elif action_choice == "info":
+            for enemy in current_enemies:
+                print(enemy["name"])
+                print(f"Symbol: {enemy["symbol"]}")
+                print(f"HP: {enemy["hp"]}")
+                print("Attacks:")
+                for attack in enemy["attacks"]:
+                    print(f"-{attack["name"]}: {attack["power"]} power")
+                print("")
+            input("Press [ENTER] to continue")
+            system("cls")
+            continue
+
         else:
             message = "Not a valid action"
             continue
@@ -398,4 +413,6 @@ while True:
     input("Press [ENTER] to continue")
     level += 1
     enemy_buget = round(level * 1.5)
+    player["energy"] = 0
+    player["hp"] += 10
     system("cls")
