@@ -1,5 +1,5 @@
 from random import randint, choice
-from colorama import init, Back
+from colorama import init, Back, Fore
 from os import system
 from copy import deepcopy
 
@@ -84,6 +84,16 @@ def dash():
                 return False
             message = "Not a valid direction"
 
+def spin_attack()
+
+unlockable_attacks = {
+    "knife": {"power": 5,
+              "cost": 2},
+
+    "table": {"power": 8,
+         "cost": 3}
+}
+
 player = {
     "symbol": "P",
     "hp": 10,
@@ -91,13 +101,13 @@ player = {
     "attacks": {
         "punch": {"power": 1,
                   "cost": 0},
-        "stab": {"power": 3,
+        "drop kick": {"power": 3,
                  "cost": 1}
     },
     "abilitys": {
-        "heal": {"cost": 3,
+        "heal": {"cost": 4,
                  "function": heal},
-        "dash": {"cost": 2,
+        "dash": {"cost": 3,
                  "function": dash}
     }
 }
@@ -110,7 +120,7 @@ environment = {
 enemies = [
     {
         "symbol": "s",
-        "name": "Lesser skeleton",
+        "name": "Skeleton",
         "cost": 1,
         "hp": 5,
         "attacks": [
@@ -118,11 +128,15 @@ enemies = [
              "power": 1},
             {"name": "Kick",
              "power": 2}
-        ]
+        ],
+        "flavor-text": ["A real BONEhead",
+                        "This charecter isn't that FLESHed out",
+                        "Nothing gets under his skin",
+                        "Bad at ORGANisation"]
     },
     {
-        "symbol": "S",
-        "name": "Greater skeleton",
+        "symbol": "Z",
+        "name": "Zombie",
         "cost": 2,
         "hp": 10,
         "attacks": [
@@ -130,9 +144,27 @@ enemies = [
              "power": 1},
             {"name": "Kick",
              "power": 2},
-            {"name": "Bone baton",
+            {"name": "Bite",
              "power": 4}
-        ]
+        ],
+        "flavor-text": ["Dont worry, he doesn't bite",
+                        "Afraid of flowers",
+                        ""]
+    },
+    {
+        "symbol": Fore.BLACK + " " + Fore.WHITE,
+        "name": "Ghost",
+        "cost": 3,
+        "hp": 1,
+        "attacks": [
+            {"name": "Haunt",
+             "power": 5},
+            {"name": "Cause accident",
+             "power": 7}
+        ],
+        "flavor-text": ["What ghost? I dont see any ghosts",
+                        "Only drinks beetle juice",
+                        "\"My name's not fucking casper, that's racist\""]
     }
 ]
 
@@ -366,6 +398,7 @@ while True:
                 print("Attacks:")
                 for attack in enemy["attacks"]:
                     print(f"-{attack["name"]}: {attack["power"]} power")
+                print(choice(enemy["flavor-text"]))
                 print("")
             input("Press [ENTER] to continue")
             system("cls")
