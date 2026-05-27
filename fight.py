@@ -142,21 +142,78 @@ def lifesteal():
                 return False
             message = "Not a valid direction"
 
-unlockable_attacks = {
-    "knife": {"power": 5,
-              "cost": 2},
+def unlock_attack():
+    attack = randint(0, len(unlockable_attacks) - 1)
+    player["attacks"][unlockable_attacks[attack]["key"]] = unlockable_attacks[attack]["value"]
+    del unlockable_attacks[attack]
+    if len(unlockable_attacks) == 0:
+        del upgrades[upgrades.index(unlock_attack)]
 
-    "table": {"power": 8,
-              "cost": 3}
-}
+def unlock_ability():
+    ability = randint(0, len(unlockable_abilitys) - 1)
+    player["abilitys"][unlockable_abilitys[ability]["key"]] = unlockable_abilitys[ability]["value"]
+    del unlockable_abilitys[ability]
+    if len(unlockable_abilitys) == 0:
+        del upgrades[upgrades.index(unlock_ability)]
 
-unlockable_abilitys = {
-    "spin attack": {"cost": 4,
-                    "function": spin_attack},
+def lower_ability_cost():
+    for ability in player["abilitys"]:
+        if player["abilitys"][ability]["cost"] > 0:
+            break
+    else:
+        del upgrades[upgrades.index(lower_ability_cost)]
+        upgrade_attack()
+        return
+    
+    while True:
+        ability = choice(list(player["abilitys"].keys()))
+        if player["abilitys"][ability]["cost"] > 0:
+            player["abilitys"][ability]["cost"] -= 1
+            break
 
-    "lifesteal": {"cost": 2,
-                  "function": lifesteal}
-}
+def upgrade_attack():
+    player["attacks"][choice(list(player["attacks"].keys()))]["power"] += 1
+
+def lower_attack_cost():
+    for attack in player["attacks"]:
+        if player["attacks"][attack]["cost"] > 0:
+            break
+    else:
+        del upgrades[upgrades.index(lower_attack_cost)]
+        upgrade_attack()
+        return
+    
+    while True:
+        attack = choice(list(player["attacks"].keys()))
+        if player["attacks"][attack]["cost"] > 0:
+            player["attacks"][attack]["cost"] -= 1
+            break
+
+unlockable_attacks = [
+    {"key": "knife",
+     "value": {"power": 5,
+               "cost": 2}},
+    {"key": "table",
+     "value": {"power": 8,
+               "cost": 3}}
+]
+
+unlockable_abilitys = [
+    {"key": "spin attack",
+     "value": {"cost": 4,
+               "function": spin_attack}},
+    {"key": "lifesteal",
+     "value": {"cost": 2,
+               "function": lifesteal}}
+]
+
+upgrades = [
+    unlock_attack,
+    unlock_ability,
+    lower_ability_cost,
+    lower_attack_cost,
+    upgrade_attack
+]
 
 player = {
     "symbol": "P",

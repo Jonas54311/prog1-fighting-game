@@ -1,4 +1,6 @@
-def myfunction(n):
-    print(n)
+def myfunction():
+    print("balls")
 
-myfunction()
+mylist = [1, "pp", myfunction, 69]
+
+print(mylist.index(myfunction))
