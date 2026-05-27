@@ -229,6 +229,21 @@ enemies = [
         "flavor-text": ["What ghost? I dont see any ghosts",
                         "Only drinks beetle juice",
                         "\"My name's not fucking casper, that's racist\""]
+    },
+    {
+        "symbol": "O",
+        "name": "Orc",
+        "cost": 4,
+        "hp": 20,
+        "attacks": [
+            {"name": "Punch",
+             "power": 3},
+            {"name": "Club",
+             "power": 6}
+        ],
+        "flavor-text": ["",
+                        "",
+                        ""]
     }
 ]
 
