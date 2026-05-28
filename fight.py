@@ -145,14 +145,16 @@ def lifesteal():
 
 def make_spider_baby():
     global enemy
-    current_enemies.append(deepcopy(enemies[4]))
-    for Y in range(-1, 1):
-        for X in range(-1, 1):
-            if battle_map[enemy["position"]["Y"] + Y][enemy["position"]["X"] + X] == environment["empty"]:
-                current_enemies[len(current_enemies) - 1]["position"] = {"Y": enemy["position"]["Y"] + Y, "X": enemy["positoin"]["X"] + X}
-                battle_map[current_enemies[len(current_enemies) - 1]["position"]["Y"]][current_enemies[len(current_enemies) - 1]["position"]["X"]] = current_enemies[len(current_enemies) - 1]["symbol"]
-                return True
-    current_enemies.pop()
+    global current_enemies
+    if randint(0, 2) > 0:
+        current_enemies.append(deepcopy(enemies[4]))
+        for Y in range(-1, 1):
+            for X in range(-1, 1):
+                if battle_map[enemy["position"]["Y"] + Y][enemy["position"]["X"] + X] == environment["empty"]:
+                    current_enemies[len(current_enemies) - 1]["position"] = {"Y": enemy["position"]["Y"] + Y, "X": enemy["position"]["X"] + X}
+                    battle_map[current_enemies[len(current_enemies) - 1]["position"]["Y"]][current_enemies[len(current_enemies) - 1]["position"]["X"]] = current_enemies[len(current_enemies) - 1]["symbol"]
+                    return True
+        current_enemies.pop()
     return False
 
 def unlock_attack():
@@ -316,14 +318,15 @@ enemies = [
              "power": 3},
         ],
         "abilitys": [
-            {"name": "Make spider baby"}
+            {"name": "Make spider baby",
+             "function": make_spider_baby}
         ],
-        "flavor-text": ["",
-                        "",
-                        ""]
+        "flavor-text": ["Proud mother",
+                        "Somehow in a constant state of pregnancy",
+                        "Weak to sandals"]
     },
     {
-        "symbol": "¤",
+        "symbol": ".",
         "name": "Spider baby",
         "cost": 0,
         "hp": 1,
@@ -331,8 +334,8 @@ enemies = [
             {"name": "Bite",
              "power": 1},
         ],
-        "flavor-text": ["",
-                        "",
+        "flavor-text": ["The most dangerus enemy in the game",
+                        "While it may seem stupid, it wasn't born yesterday",
                         ""]
     }
 ]
@@ -559,6 +562,10 @@ while True:
                 print("Attacks:")
                 for attack in enemy["attacks"]:
                     print(f"-{attack["name"]}: {attack["power"]} power")
+                if "abilitys" in enemy.keys():
+                    print("Abilitys:")
+                    for ability in enemy["abilitys"]:
+                        print(f"-{ability}")
                 print(choice(enemy["flavor-text"]))
                 print("")
             input("Press [ENTER] to continue")
@@ -577,22 +584,28 @@ while True:
                         player["hp"] = 0
                         battle_map[player["position"]["Y"]][player["position"]["X"]] = environment["empty"]
                         break
-                elif enemy["position"]["Y"] < player["position"]["Y"] and battle_map[enemy["position"]["Y"] + 1][enemy["position"]["X"]] == environment["empty"]:
-                    battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = environment["empty"]
-                    enemy["position"]["Y"] += 1
-                    battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = enemy["symbol"]
-                elif enemy["position"]["Y"] > player["position"]["Y"] and battle_map[enemy["position"]["Y"] - 1][enemy["position"]["X"]] == environment["empty"]:
-                    battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = environment["empty"]
-                    enemy["position"]["Y"] -= 1
-                    battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = enemy["symbol"]
-                elif enemy["position"]["X"] < player["position"]["X"] and battle_map[enemy["position"]["Y"]][enemy["position"]["X"] + 1] == environment["empty"]:
-                    battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = environment["empty"]
-                    enemy["position"]["X"] += 1
-                    battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = enemy["symbol"]
-                elif enemy["position"]["X"] > player["position"]["X"] and battle_map[enemy["position"]["Y"]][enemy["position"]["X"] - 1] == environment["empty"]:
-                    battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = environment["empty"]
-                    enemy["position"]["X"] -= 1
-                    battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = enemy["symbol"]
+                else:
+                    try:
+                        if choice(enemy["abilitys"])["function"]():
+                            continue
+                    except KeyError:
+                        pass
+                    if enemy["position"]["Y"] < player["position"]["Y"] and battle_map[enemy["position"]["Y"] + 1][enemy["position"]["X"]] == environment["empty"]:
+                        battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = environment["empty"]
+                        enemy["position"]["Y"] += 1
+                        battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = enemy["symbol"]
+                    elif enemy["position"]["Y"] > player["position"]["Y"] and battle_map[enemy["position"]["Y"] - 1][enemy["position"]["X"]] == environment["empty"]:
+                        battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = environment["empty"]
+                        enemy["position"]["Y"] -= 1
+                        battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = enemy["symbol"]
+                    elif enemy["position"]["X"] < player["position"]["X"] and battle_map[enemy["position"]["Y"]][enemy["position"]["X"] + 1] == environment["empty"]:
+                        battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = environment["empty"]
+                        enemy["position"]["X"] += 1
+                        battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = enemy["symbol"]
+                    elif enemy["position"]["X"] > player["position"]["X"] and battle_map[enemy["position"]["Y"]][enemy["position"]["X"] - 1] == environment["empty"]:
+                        battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = environment["empty"]
+                        enemy["position"]["X"] -= 1
+                        battle_map[enemy["position"]["Y"]][enemy["position"]["X"]] = enemy["symbol"]
             else:
                 continue
             message = "You died"
