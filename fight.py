@@ -100,6 +100,7 @@ def spin_attack():
 def lifesteal():
     while True:
         global direction_choice
+        global message
         print_map(message)
         message = ""
         print("Where would you like to use lifesteal?")
@@ -142,9 +143,22 @@ def lifesteal():
                 return False
             message = "Not a valid direction"
 
+def make_spider_baby():
+    global enemy
+    current_enemies.append(deepcopy(enemies[4]))
+    for Y in range(-1, 1):
+        for X in range(-1, 1):
+            if battle_map[enemy["position"]["Y"] + Y][enemy["position"]["X"] + X] == environment["empty"]:
+                current_enemies[len(current_enemies) - 1]["position"] = {"Y": enemy["position"]["Y"] + Y, "X": enemy["positoin"]["X"] + X}
+                battle_map[current_enemies[len(current_enemies) - 1]["position"]["Y"]][current_enemies[len(current_enemies) - 1]["position"]["X"]] = current_enemies[len(current_enemies) - 1]["symbol"]
+                return True
+    current_enemies.pop()
+    return False
+
 def unlock_attack():
     attack = randint(0, len(unlockable_attacks) - 1)
     player["attacks"][unlockable_attacks[attack]["key"]] = unlockable_attacks[attack]["value"]
+    print(f"you unlocked {unlockable_attacks[ability]["key"]}")
     del unlockable_attacks[attack]
     if len(unlockable_attacks) == 0:
         del upgrades[upgrades.index(unlock_attack)]
@@ -152,6 +166,7 @@ def unlock_attack():
 def unlock_ability():
     ability = randint(0, len(unlockable_abilitys) - 1)
     player["abilitys"][unlockable_abilitys[ability]["key"]] = unlockable_abilitys[ability]["value"]
+    print(f"you unlocked {unlockable_abilitys[ability]["key"]}")
     del unlockable_abilitys[ability]
     if len(unlockable_abilitys) == 0:
         del upgrades[upgrades.index(unlock_ability)]
@@ -169,10 +184,13 @@ def lower_ability_cost():
         ability = choice(list(player["abilitys"].keys()))
         if player["abilitys"][ability]["cost"] > 0:
             player["abilitys"][ability]["cost"] -= 1
+            print(f"{ability} costs less")
             break
 
 def upgrade_attack():
-    player["attacks"][choice(list(player["attacks"].keys()))]["power"] += 1
+    attack = choice(list(player["attacks"].keys()))
+    player["attacks"][attack]["power"] += 1
+    print(f"{attack} now costs less")
 
 def lower_attack_cost():
     for attack in player["attacks"]:
@@ -187,6 +205,7 @@ def lower_attack_cost():
         attack = choice(list(player["attacks"].keys()))
         if player["attacks"][attack]["cost"] > 0:
             player["attacks"][attack]["cost"] -= 1
+            print(f"{attack} now costs less")
             break
 
 unlockable_attacks = [
@@ -223,7 +242,7 @@ player = {
         "punch": {"power": 1,
                   "cost": 0},
         "drop kick": {"power": 3,
-                 "cost": 1}
+                      "cost": 1}
     },
     "abilitys": {
         "heal": {"cost": 3,
@@ -270,7 +289,7 @@ enemies = [
         ],
         "flavor-text": ["Dont worry, he doesn't bite",
                         "Afraid of flowers",
-                        ""]
+                        "Suprisingly, his favorite food is garlic bread"]
     },
     {
         "symbol": Fore.BLACK + " " + Fore.WHITE,
@@ -283,20 +302,34 @@ enemies = [
             {"name": "Cause accident",
              "power": 7}
         ],
-        "flavor-text": ["What ghost? I dont see any ghosts",
+        "flavor-text": ["What ghost? I dont see a ghost",
                         "Only drinks beetle juice",
                         "\"My name's not fucking casper, that's racist\""]
     },
     {
-        "symbol": "O",
-        "name": "Orc",
+        "symbol": "S",
+        "name": "Giant spider",
         "cost": 4,
         "hp": 20,
         "attacks": [
-            {"name": "Punch",
+            {"name": "Bite",
              "power": 3},
-            {"name": "Club",
-             "power": 6}
+        ],
+        "abilitys": [
+            {"name": "Make spider baby"}
+        ],
+        "flavor-text": ["",
+                        "",
+                        ""]
+    },
+    {
+        "symbol": "¤",
+        "name": "Spider baby",
+        "cost": 0,
+        "hp": 1,
+        "attacks": [
+            {"name": "Bite",
+             "power": 1},
         ],
         "flavor-text": ["",
                         "",
@@ -472,7 +505,7 @@ while True:
                                     battle_map[current_enemies[enemy]["position"]["Y"]][current_enemies[enemy]["position"]["X"]] = environment["empty"]
                                     del current_enemies[enemy]
                                 break
-                            if player["position"]["Y"] == current_enemies[enemy]["position"]["Y"] and player["position"]["X"] + 1 == current_enemies[enemy]["position"]["X"] and direction_choice == "down":
+                            if player["position"]["Y"] == current_enemies[enemy]["position"]["Y"] and player["position"]["X"] + 1 == current_enemies[enemy]["position"]["X"] and direction_choice == "right":
                                 current_enemies[enemy]["hp"] -= player["attacks"][action_choice]["power"]
                                 player["energy"] -= player["attacks"][action_choice]["cost"]
                                 if current_enemies[enemy]["hp"] <= 0:
@@ -571,6 +604,7 @@ while True:
     message = ""
     if player["hp"] == 0:
         break
+    choice(upgrades)()
     input("Press [ENTER] to continue")
     level += 1
     enemy_buget = round(level * 1.5)
