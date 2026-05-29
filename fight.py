@@ -182,6 +182,8 @@ def unlock_attack():
     del unlockable_attacks[attack]
     if len(unlockable_attacks) == 0:
         del upgrades[upgrades.index(unlock_attack)]
+    if lower_attack_cost not in upgrades:
+        upgrades.append(lower_attack_cost)
 
 def unlock_ability():
     ability = randint(0, len(unlockable_abilitys) - 1)
@@ -190,6 +192,8 @@ def unlock_ability():
     del unlockable_abilitys[ability]
     if len(unlockable_abilitys) == 0:
         del upgrades[upgrades.index(unlock_ability)]
+    if lower_ability_cost not in upgrades:
+        upgrades.append(lower_ability_cost)
 
 def lower_ability_cost():
     for ability in player["abilitys"]:
