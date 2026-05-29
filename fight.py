@@ -136,6 +136,24 @@ def lifesteal():
                             battle_map[current_enemies[enemy]["position"]["Y"]][current_enemies[enemy]["position"]["X"]] = environment["empty"]
                             del current_enemies[enemy]
                         return True
+                    elif current_enemies[enemy]["position"]["Y"] == player["position"]["Y"] + 1 and current_enemies[enemy]["position"]["X"] == player["position"]["X"] and direction_choice == "down":
+                        current_enemies[enemy]["hp"] -= 3
+                        if current_enemies[enemy]["hp"] <= 0:
+                            battle_map[current_enemies[enemy]["position"]["Y"]][current_enemies[enemy]["position"]["X"]] = environment["empty"]
+                            del current_enemies[enemy]
+                        return True
+                    elif current_enemies[enemy]["position"]["Y"] == player["position"]["Y"] and current_enemies[enemy]["position"]["X"] == player["position"]["X"] - 1 and direction_choice == "left":
+                        current_enemies[enemy]["hp"] -= 3
+                        if current_enemies[enemy]["hp"] <= 0:
+                            battle_map[current_enemies[enemy]["position"]["Y"]][current_enemies[enemy]["position"]["X"]] = environment["empty"]
+                            del current_enemies[enemy]
+                        return True
+                    elif current_enemies[enemy]["position"]["Y"] == player["position"]["Y"] and current_enemies[enemy]["position"]["X"] == player["position"]["X"] + 1 and direction_choice == "right":
+                        current_enemies[enemy]["hp"] -= 3
+                        if current_enemies[enemy]["hp"] <= 0:
+                            battle_map[current_enemies[enemy]["position"]["Y"]][current_enemies[enemy]["position"]["X"]] = environment["empty"]
+                            del current_enemies[enemy]
+                        return True
             else:
                 message = "Not a valid direction"
         except KeyError:
@@ -146,7 +164,7 @@ def lifesteal():
 def make_spider_baby():
     global enemy
     global current_enemies
-    if randint(0, 2) > 0:
+    if randint(0, 4) == 4:
         current_enemies.append(deepcopy(enemies[4]))
         for Y in range(-1, 1):
             for X in range(-1, 1):
@@ -160,7 +178,7 @@ def make_spider_baby():
 def unlock_attack():
     attack = randint(0, len(unlockable_attacks) - 1)
     player["attacks"][unlockable_attacks[attack]["key"]] = unlockable_attacks[attack]["value"]
-    print(f"you unlocked {unlockable_attacks[ability]["key"]}")
+    print(f"you unlocked {unlockable_attacks[attack]["key"]}")
     del unlockable_attacks[attack]
     if len(unlockable_attacks) == 0:
         del upgrades[upgrades.index(unlock_attack)]
@@ -335,8 +353,7 @@ enemies = [
              "power": 1},
         ],
         "flavor-text": ["The most dangerus enemy in the game",
-                        "While it may seem stupid, it wasn't born yesterday",
-                        ""]
+                        "While it may seem stupid, it wasn't born yesterday"]
     }
 ]
 
